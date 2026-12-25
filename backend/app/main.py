@@ -9,7 +9,8 @@ from app.database import Base, engine, get_db
 from app.models import Task, Employee, AgentRun, Approval, AuditLog
 from app.schemas import TaskCreate, TaskStatusUpdate, WorkItemStatusUpdate, EmployeeCreate, EmployeeUpdate, ExecuteTaskRequest, ApprovalCreate, ApprovalDecision
 from app.agents.ceo import CEOAgent
-from app.agents.runtime import AgentRuntime\nfrom app.notifications import notify_founder
+from app.agents.runtime import AgentRuntime
+from app.notifications import notify_founder
 
 DEPARTMENTS = [
     {"name": "Research", "manager": "Research Manager", "purpose": "Research, requirements and analysis"},
@@ -232,7 +233,7 @@ async def create_approval(payload: ApprovalCreate, db: Session = Depends(get_db)
     db.add(approval); db.flush()
     log_action(db, "system", "approval_requested", "approval", str(approval.id), {"action": payload.action})
     db.commit(); db.refresh(approval)
-    import asyncio\n    asyncio.create_task(notify_founder(f"Founder approval required: {approval.action}", approval.description))\n    return {"id": approval.id, "status": approval.status, "action": approval.action, "description": approval.description}
+    await notify_founder(f"Founder approval required: {approval.action}", approval.description)\n    return {"id": approval.id, "status": approval.status, "action": approval.action, "description": approval.description}
 
 @app.patch("/api/approvals/{approval_id}")
 def decide_approval(approval_id: int, payload: ApprovalDecision, db: Session = Depends(get_db)):
