@@ -1,7 +1,8 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, Bot, CheckCircle2, CircleDot, Command, Cpu, GitBranch, Layers3, Plus, RefreshCw, Send, Sparkles, Users2, Workflow, Pause, Play, Trash2, Building2 } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";\nconst API_KEY = import.meta.env.VITE_API_KEY ?? "";
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const API_KEY = import.meta.env.VITE_API_KEY ?? "";
 type WorkItem = { department: string; title: string; description: string; status: string; result?: string; error?: string; employee_id?: number; cost_usd?: number };
 type Task = { id: number; title: string; goal: string; status: string; plan: WorkItem[]; created_at: string };
 type Department = { name: string; manager: string; purpose: string; employee_count: number; active_count: number };
