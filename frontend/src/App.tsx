@@ -30,6 +30,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [savingEmployee, setSavingEmployee] = useState(false);
   const [error, setError] = useState("");
+  const [apiOnline, setApiOnline] = useState(false);
   const [employeeForm, setEmployeeForm] = useState({ name: "", role: "", department: "Development", model: "gpt-4o-mini", monthly_budget_usd: "5", permissions: ["read", "plan"] });
 
   const request = async (path: string, init?: RequestInit) => {
@@ -45,8 +46,8 @@ export default function App() {
         fetch(`${API}/api/departments`).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
         fetch(`${API}/api/config`).then(r => r.ok ? r.json() : null),
       ]);
-      setTasks(t); setEmployees(e); setTeams(d); setConfig(c); setError("");
-    } catch { setError("Backend connection failed. Check that the API is running at localhost:8000."); }
+      setTasks(t); setEmployees(e); setTeams(d); setConfig(c); setError(""); setApiOnline(true);
+    } catch { setApiOnline(false); setError("Backend connection failed. Check that the API is running at localhost:8000."); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
   const activeTask = tasks.find(task => task.id === selected) ?? tasks[0] ?? null;
@@ -87,7 +88,7 @@ export default function App() {
   const nav = (value: Tab, label: string, icon: ReactNode) => <button className={`nav-item ${tab === value ? "active" : ""}`} onClick={() => setTab(value)}>{icon}{label}{tab === value && <span className="nav-dot"/>}</button>;
   return <main className="shell">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><Command size={19}/></div><div><strong>company<span>.ai</span></strong><small>OPERATING SYSTEM</small></div></div>
+      <div className="brand"><div className="brand-mark"><Sparkles size={19}/></div><div><strong>company<span>.ai</span></strong><small>OPERATING SYSTEM</small></div></div>
       <div className="workspace-label">WORKSPACE</div>
       {nav("overview", "Command center", <Layers3 size={17}/>)}{nav("missions", "All missions", <Workflow size={17}/>)}
       <div className="sidebar-divider"/><div className="workspace-label">YOUR COMPANY</div>
@@ -97,7 +98,7 @@ export default function App() {
     </aside>
 
     <section className="main-panel">
-      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{({overview:"Command center",missions:"All missions",departments:"Departments",employees:"AI employees"})[tab]}</strong></div><div className="top-actions"><span className="system-status"><i/> Systems operational</span><button className="icon-button" onClick={() => void refresh()} aria-label="Refresh"><RefreshCw size={16}/></button><div className="user-avatar small">N</div></div></header>
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{({overview:"Command center",missions:"All missions",departments:"Departments",employees:"AI employees"})[tab]}</strong></div><div className="top-actions"><span className={`system-status ${apiOnline ? "is-online" : "is-offline"}`}><i/> {apiOnline ? "API connected" : "API disconnected"}</span><button className="icon-button" onClick={() => void refresh()} aria-label="Refresh"><RefreshCw size={16}/></button><div className="user-avatar small">N</div></div></header>
       <div className="content">
         {tab === "overview" && <>
           <div className="welcome-row"><div><div className="eyebrow"><Sparkles size={13}/> AUTONOMOUS COMPANY</div><h1>Make it happen<span>.</span></h1><p>Give your CEO a goal. Your departments will take it from there.</p></div><div className="date-chip"><Activity size={14}/> LIVE WORKSPACE</div></div>
@@ -119,7 +120,7 @@ export default function App() {
         {tab === "missions" && <><PageHeading eyebrow="WORKSPACE / MISSIONS" title="Mission control" subtitle="Track every CEO plan and update the status of delegated work."/><MissionPanel tasks={tasks} activeTask={activeTask} onSelect={setSelected} onUpdate={updateWork}/></>}
         {tab === "departments" && <><PageHeading eyebrow="YOUR COMPANY" title="Department managers" subtitle="Each department owns a specialist team. Add AI employees from the workforce page."/><DepartmentGrid teams={teams}/></>}
         {tab === "employees" && <><PageHeading eyebrow="YOUR COMPANY / WORKFORCE" title="AI employees" subtitle="Create specialist agents and control their model, budget and allowed tools."/>
-          <div className="employee-layout"><form className="employee-form" onSubmit={createEmployee}><div className="form-title"><div className="ceo-icon"><Plus size={18}/></div><div><strong>Hire an AI employee</strong><small>Creates a managed employee profile in your company.</small></div></div>
+          <div className="employee-layout"><form className="employee-form" onSubmit={createEmployee}><div className="form-title"><div className="ceo-icon"><Plus size={18}/></div><div><strong>Hire an AI employee</strong><small>Register a specialist profile with its model, budget and permissions.</small></div></div>
             <label>Employee name<input required minLength={2} value={employeeForm.name} onChange={e=>setEmployeeForm({...employeeForm,name:e.target.value})} placeholder="e.g. API Integration Specialist"/></label>
             <label>Role / specialty<input required value={employeeForm.role} onChange={e=>setEmployeeForm({...employeeForm,role:e.target.value})} placeholder="e.g. REST API developer"/></label>
             <label>Department<select value={employeeForm.department} onChange={e=>setEmployeeForm({...employeeForm,department:e.target.value})}>{departments.map(d=><option key={d}>{d}</option>)}</select></label>
