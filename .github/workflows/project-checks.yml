@@ -47,6 +47,11 @@ jobs:
       - name: Install mobile dependencies
         working-directory: mobile
         run: npm install
+      - name: Report mobile dependency advisories
+        working-directory: mobile
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name + ': ' + v.severity + '; direct=' + v.isDirect + '; fix=' + JSON.stringify(v.fixAvailable))"
       - name: Typecheck mobile app
         working-directory: mobile
         run: npm run typecheck
