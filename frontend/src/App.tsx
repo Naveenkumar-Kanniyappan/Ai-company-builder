@@ -119,7 +119,7 @@ export default function App() {
     </aside>
 
     <section className="main-panel">
-      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{({overview:"Command center",missions:"All missions",departments:"Departments",employees:"AI employees"})[tab]}</strong></div><div className="top-actions"><span className={`system-status ${apiOnline ? "is-online" : "is-offline"}`}><i/> {apiOnline ? "API connected" : "API disconnected"}</span><button className="icon-button" onClick={() => void refresh()} aria-label="Refresh"><RefreshCw size={16}/></button><div className="user-avatar small">N</div></div></header>
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{({overview:"Command center",missions:"All missions",departments:"Departments",employees:"AI employees",approvals:"Approval center"})[tab]}</strong></div><div className="top-actions"><span className={`system-status ${apiOnline ? "is-online" : "is-offline"}`}><i/> {apiOnline ? "API connected" : "API disconnected"}</span><button className="icon-button" onClick={() => void refresh()} aria-label="Refresh"><RefreshCw size={16}/></button><div className="user-avatar small">N</div></div></header>
       <div className="content">
         {tab === "overview" && <>
           <div className="welcome-row"><div><div className="eyebrow"><Sparkles size={13}/> AUTONOMOUS COMPANY</div><h1>Make it happen<span>.</span></h1><p>Give your CEO a goal. Your departments will take it from there.</p></div><div className="date-chip"><Activity size={14}/> LIVE WORKSPACE</div></div>
