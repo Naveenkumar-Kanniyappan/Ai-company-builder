@@ -1,80 +1,81 @@
 # Naveen Tech — AI Company Builder
 
-Naveen Tech is a founder-controlled AI company workspace. The current release includes CEO mission planning, department delegation, persistent mission tracking, department views, and AI employee profile management.
+Naveen Tech is a founder-controlled AI company workspace with a CEO planner, department-specific AI workers, a supervised execution runtime, budget controls, approvals and audit history.
 
-## Current release: v0.2
+## Implemented in this release
 
-- **CEO mission planner** — turns a goal into a structured department plan using OpenAI.
-- **Department workspace** — Research, Development, QA, DevOps, Marketing and Operations.
-- **Mission tracking** — view plans and update delegated work item states.
-- **AI employee registry** — create specialist employee profiles, assign a department/model, set monthly budget limits and choose allowed permissions.
-- **Founder controls** — pause/reactivate or remove employee profiles.
-- **Persistence** — SQLite by default.
-- **Provider status** — dashboard reads the configured provider from the backend.
+- CEO planning: OpenAI-powered task decomposition into department work items.
+- Department managers: validate assignments and dynamically create a default specialist employee when a department has no active worker.
+- Supervised AI employee execution: specialists generate bounded text deliverables for assigned work items. Results, errors, token counts and estimated costs are persisted.
+- Cost controls: per-mission spending cap, per-employee monthly budget cap, token usage tracking and a configurable model price estimate.
+- Founder governance: approval request/decision APIs, audit trail and pause/reactivate/delete employee controls.
+- Notifications: optional Telegram Bot API and SMTP email alerts.
+- Frontend: Naveen Tech branding, connected mission execution action and generated deliverable display.
+- SQLite persistence by default.
 
-> Important: employee profiles and task status tracking are implemented. Autonomous employee execution, automatic manager hiring decisions, actual budget metering, tool execution, and approval workflows are not yet implemented. Status changes in the dashboard are manual tracking, not proof that an agent completed the work.
+## Important execution boundary
 
-## Windows quick start
+This is a supervised AI work-product runtime, not an unrestricted autonomous computer operator. Employees generate plans, code/research/test artifacts as text; they do not run shell commands, commit to GitHub, deploy applications, access arbitrary websites, send payments, or modify production systems. Those integrations require separately configured credentials, least-privilege scopes, explicit approval policies and integration-specific tests. A generated test plan is not proof that tests ran. A generated code snippet is not a deployed feature.
 
-### Backend (PowerShell)
+The approval API records founder decisions; it does not yet authorize or trigger external actions. The app is intended for local development until authentication, production secrets management, rate limiting, and tenant isolation are implemented.
 
+## Windows setup
+
+### Backend — PowerShell
 ```powershell
 cd backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Edit `.env` locally:
+Edit `backend/.env` and set `OPENAI_API_KEY`. Optional Telegram/email settings are listed in `.env.example`. Keep real credentials only in the local ignored `.env`.
 
-```env
-LLM_PROVIDER=openai
-OPENAI_API_KEY=your_new_openai_api_key
-OPENAI_MODEL=gpt-4o-mini
-DATABASE_URL=sqlite:///./ai_company_builder.db
-```
-
-Never commit `.env` or share the API key in screenshots/chat.
-
-Start the API:
-
+Start:
 ```powershell
 python -m uvicorn app.main:app --reload
 ```
-
 API docs: http://localhost:8000/docs
 
-### Frontend (new PowerShell window)
-
+### Frontend — another PowerShell window
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-
 Open http://localhost:5173.
 
-## API endpoints
+## Runtime settings
 
-- `GET /health`, `GET /api/config`
-- `GET /api/departments`
-- `GET/POST /api/employees`
-- `PATCH/DELETE /api/employees/{id}`
-- `GET/POST /api/tasks`
-- `GET /api/tasks/{id}`
-- `PATCH /api/tasks/{id}/work-items/{index}/status`
+- `MAX_TASK_BUDGET_USD`: hard cap per mission (default $1.00).
+- `DEFAULT_EMPLOYEE_MONTHLY_BUDGET_USD`: monthly budget for auto-created department workers (default $5.00).
+- `INPUT_COST_PER_MILLION_TOKENS` / `OUTPUT_COST_PER_MILLION_TOKENS`: configurable estimate rates; update them when provider pricing changes.
+- `MAX_AGENT_OUTPUT_TOKENS`: maximum response length for each employee.
+- `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`: optional Telegram notification target.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `NOTIFICATION_EMAIL`: optional email notifications.
 
-## Safety
+## API
 
-The current release plans and tracks work only. It does not execute arbitrary shell commands, deploy to production, spend money, or access external accounts. Keep these restrictions until explicit approval gates and auditable tool permissions are implemented.
+- `GET /health`, `GET /api/config`, `GET /api/departments`
+- `GET/POST /api/employees`, `PATCH/DELETE /api/employees/{id}`
+- `GET/POST /api/tasks`, `GET /api/tasks/{id}`
+- `PATCH /api/tasks/{id}/status`, `PATCH /api/tasks/{id}/work-items/{index}/status`
+- `POST /api/tasks/{id}/execute` — run department employees under the configured budget.
+- `GET /api/runs`, `GET /api/budget`
+- `GET/POST /api/approvals`, `PATCH /api/approvals/{id}`
+- `GET /api/audit`
 
-## Roadmap
+## Validation
 
-1. CEO planning, department assignment and founder dashboard (implemented)
-2. Department-specific manager agents and dynamic employee hiring decisions
-3. Persistent execution queue and real worker execution
-4. QA feedback/rework loop and approval gates
-5. Budget metering, audit logs and notifications
-6. GitHub, deployment and business integrations
+Run backend tests:
+```powershell
+cd backend
+pytest -q
+```
+Run frontend typecheck/build:
+```powershell
+cd frontend
+npm run build
+```
