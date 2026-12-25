@@ -43,8 +43,10 @@ class AgentRuntime:
         department = item["department"]
         employee = self._get_or_hire(db, department)
         spent = self._monthly_spend(db, employee.id)
-        if spent >= employee.monthly_budget_usd:
+        employee_remaining = max(0.0, float(employee.monthly_budget_usd) - spent)
+        if employee_remaining <= 0:
             return {"status": "blocked", "error": "Employee monthly budget exhausted.", "employee_id": employee.id, "cost_usd": 0.0}
+        remaining_budget = min(remaining_budget, employee_remaining)
         if "plan" not in json.loads(employee.permissions):
             return {"status": "blocked", "error": "Employee lacks plan permission.", "employee_id": employee.id, "cost_usd": 0.0}
         run = AgentRun(task_id=task_id, employee_id=employee.id, department=department, status="running")
