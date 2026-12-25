@@ -189,7 +189,7 @@ async def execute_task(task_id: int, payload: ExecuteTaskRequest, db: Session = 
     else: task.status = "review"
     log_action(db, "ceo", "mission_execution_finished", "task", str(task.id), {"total_cost_usd": round(total_cost, 8), "result_count": len(results)})
     db.commit(); db.refresh(task)
-    await notify_founder(f"Mission execution finished: {task.title}", f"Status: {task.status}\\nEstimated tracked cost: ${total_cost:.6f}\\nOpen the Naveen Tech dashboard to review the generated work products.")
+    await notify_founder(f"Mission execution finished: {task.title}", f"Status: {task.status}\nEstimated tracked cost: ${total_cost:.6f}\nOpen the Naveen Tech dashboard to review the generated work products.")
     return {"task": serialize_task(task), "total_cost_usd": round(total_cost, 8), "budget_usd": max_budget, "results": results,
             "message": "Agent work products generated. QA sign-off and any external code/deployment actions still require separate validation and approval."}
 
@@ -225,7 +225,7 @@ def list_approvals(status: str | None = None, db: Session = Depends(get_db)):
             for a in query.order_by(Approval.created_at.desc()).limit(100).all()]
 
 @app.post("/api/approvals", status_code=201)
-def create_approval(payload: ApprovalCreate, db: Session = Depends(get_db)):
+async def create_approval(payload: ApprovalCreate, db: Session = Depends(get_db)):
     if payload.task_id is not None and db.get(Task, payload.task_id) is None:
         raise HTTPException(status_code=404, detail="Task not found")
     approval = Approval(task_id=payload.task_id, action=payload.action, description=payload.description)
