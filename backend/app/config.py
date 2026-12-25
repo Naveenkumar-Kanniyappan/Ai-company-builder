@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5-coder:7b"
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173"\n    api_access_key: str = ""
     max_task_budget_usd: float = 1.0
     default_employee_monthly_budget_usd: float = 5.0
     input_cost_per_million_tokens: float = 0.15
