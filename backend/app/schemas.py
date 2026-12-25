@@ -29,6 +29,19 @@ class EmployeeUpdate(BaseModel):
     active: bool | None = None
     monthly_budget_usd: float | None = Field(default=None, ge=0, le=500)
 
+class ExecuteTaskRequest(BaseModel):
+    max_budget_usd: float | None = Field(default=None, gt=0, le=25)
+    dry_run: bool = False
+
+class ApprovalCreate(BaseModel):
+    action: str = Field(min_length=2, max_length=80)
+    description: str = Field(min_length=5, max_length=3000)
+    task_id: int | None = None
+
+class ApprovalDecision(BaseModel):
+    status: Literal["approved", "rejected"]
+    decision_note: str = Field(default="", max_length=2000)
+
 class TaskResponse(BaseModel):
     id: int
     title: str
