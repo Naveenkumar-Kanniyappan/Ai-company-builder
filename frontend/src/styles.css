@@ -8,3 +8,42 @@
 .employee-layout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.4fr);gap:14px;align-items:start}.employee-form,.employee-list{border:1px solid #222c40;background:#101827;border-radius:10px;padding:17px}.form-title{display:flex;gap:10px;align-items:center;margin-bottom:18px}.form-title strong{display:block;font-size:12px}.form-title small{display:block;color:#8290a8;font-size:9px;margin-top:4px}.employee-form>label{display:block;color:#aab5c9;font-size:10px;margin:12px 0}.employee-form input,.employee-form select,.filter-select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #303c54;border-radius:7px;background:#0c1423;color:#e5eaf5;font:11px 'DM Sans';outline:none}.employee-form input:focus,.employee-form select:focus{border-color:#829aff}.permission-title{font:9px 'DM Mono';letter-spacing:.8px;color:#8a98b0;margin:18px 0 9px}.permission-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.check-label{display:flex;align-items:center;gap:7px;color:#aeb9cc;font-size:10px}.check-label input{accent-color:#9aafff}.full-button{width:100%;justify-content:center;margin-top:18px}.employee-list .section-heading{gap:12px}.employee-list .section-heading h2{font-size:14px}.filter-select{width:auto;min-width:115px;margin:0}.employee-card{display:flex;align-items:flex-start;gap:11px;padding:14px 0;border-bottom:1px solid #202a3d}.employee-card:last-child{border:0}.employee-info{min-width:0;flex:1}.employee-info>strong{display:block;font-size:11px;color:#e1e7f4}.employee-info>small{display:block;color:#a6b4ff;font-size:9px;margin-top:4px}.employee-info>p{font-size:9px;color:#8491a8;margin:7px 0}.permission-chips{display:flex;gap:5px;flex-wrap:wrap}.permission-chips span{border:1px solid #344057;border-radius:4px;padding:3px 5px;color:#9ba9c0;font:8px 'DM Mono'}.employee-actions{display:flex;align-items:center;gap:6px}.active-label,.paused-label{font:8px 'DM Mono';color:#75d9a9}.paused-label{color:#e6bd7a}.danger-icon{color:#e99aa5}.task-status{font:8px 'DM Mono';color:#a9b8d2;white-space:nowrap}.status-completed{color:#75d9a9}.status-blocked{color:#ff9ba9}.status-in_progress{color:#9cb8ff}.work-status-select{margin-top:8px;padding:5px 7px;border:1px solid #344057;border-radius:5px;background:#0c1423;color:#aab8d0;font:9px 'DM Sans'}
 @media(max-width:900px){.department-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.employee-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.department-grid{grid-template-columns:1fr}.employee-card{flex-wrap:wrap}.employee-actions{margin-left:auto}.page-heading h1{font-size:30px}}
+
+
+/* Final UI polish: consistent company-wide visual system */
+:root{color-scheme:dark;--surface:#101827;--surface-raised:#141e30;--line:#28344b;--muted:#8996ad;--accent:#a9baff;--text:#edf1fa}
+body{background:radial-gradient(ellipse at 78% -18%,rgba(72,94,160,.22),transparent 38%),radial-gradient(ellipse at 4% 100%,rgba(68,48,112,.12),transparent 34%),#090d18}
+.sidebar{width:252px;background:rgba(10,15,27,.96);border-right-color:rgba(120,143,190,.16);padding:25px 17px 18px}
+.brand{padding-bottom:38px}
+.brand-mark{width:40px;height:40px;border-radius:12px;border:1px solid rgba(151,174,255,.42);background:linear-gradient(145deg,#354b7c,#192744);box-shadow:0 8px 24px rgba(60,86,150,.2);color:#d2dcff}
+.brand strong{font-size:18px;letter-spacing:-.8px}
+.nav-item{transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav-item:hover{background:rgba(127,151,211,.09);color:#e6ecff;transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(100deg,rgba(112,139,218,.2),rgba(112,139,218,.07));box-shadow:inset 2px 0 #a9baff;color:#f0f3ff}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(9,13,24,.82);backdrop-filter:blur(18px);border-bottom-color:rgba(120,143,190,.15)}
+.content{max-width:1440px;padding:46px clamp(20px,3.4vw,52px) 30px}
+.welcome-row h1,.page-heading h1{letter-spacing:-1.8px}
+.welcome-row p,.page-heading p{font-size:12px;line-height:1.65}
+.mission-box,.stat-card,.mission-list,.detail-panel,.department-card,.employee-form,.employee-list{border-color:rgba(128,151,202,.19);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.mission-box{background:linear-gradient(120deg,rgba(29,43,71,.94),rgba(15,23,38,.98) 72%);border-color:rgba(142,164,226,.3)}
+.mission-box:focus-within{border-color:rgba(160,180,255,.62);box-shadow:0 0 0 3px rgba(130,155,240,.08),0 18px 42px rgba(0,0,0,.18)}
+.submit-button{background:linear-gradient(135deg,#c0ccff,#91a9f5);box-shadow:0 5px 16px rgba(116,143,228,.18);transition:transform .18s ease,filter .18s ease}
+.submit-button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.stat-card,.department-card,.employee-form,.employee-list{background:linear-gradient(145deg,rgba(19,29,47,.96),rgba(14,22,36,.98))}
+.stat-card{transition:border-color .18s ease,transform .18s ease}
+.stat-card:hover,.department-card:hover{border-color:rgba(154,176,245,.38);transform:translateY(-2px)}
+.stat-card>strong{font-size:27px}
+.department-card{border-radius:12px;transition:border-color .18s ease,transform .18s ease}
+.department-card>p{line-height:1.65}
+.employee-card{transition:background .18s ease;padding:15px 9px;border-radius:8px}
+.employee-card:hover{background:rgba(122,146,207,.06)}
+.employee-form input:focus,.employee-form select:focus,.filter-select:focus,.work-status-select:focus{border-color:#91a8f5;box-shadow:0 0 0 3px rgba(145,168,245,.08)}
+.system-status{padding:7px 10px;border:1px solid #344057;border-radius:999px;background:rgba(17,26,43,.65)}
+.system-status i{box-shadow:none}
+.system-status.is-online{color:#8de0b7;border-color:rgba(91,214,160,.24)}
+.system-status.is-online i{background:#59d6a0;box-shadow:0 0 10px #59d6a077}
+.system-status.is-offline{color:#f0bd8e;border-color:rgba(240,189,142,.22)}
+.system-status.is-offline i{background:#e9a56f}
+footer{letter-spacing:1.3px;color:#64718a}
+@media(max-width:950px){.sidebar{width:218px}.content{padding:36px 25px 25px}}
+@media(max-width:680px){.sidebar{width:58px}.content{padding:27px 14px}.topbar{position:static}.system-status{padding:6px}.employee-form,.employee-list{padding:14px}}
