@@ -8,17 +8,13 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.naveentech.aicompanybuilder",
+      "usesCleartextTraffic": true,
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#090D18"
       },
       "permissions": ["INTERNET"]
     },
-    "plugins": [],
-    "extra": {
-      "eas": {
-        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
-      }
-    }
+    "plugins": []
   }
 }
