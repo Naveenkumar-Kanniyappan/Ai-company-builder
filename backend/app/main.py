@@ -1,7 +1,9 @@
-import json\nimport hmac
+import json
+import hmac
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from fastapi import FastAPI, Depends, HTTPException, Request\nfrom fastapi.responses import JSONResponse
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from app.config import settings
@@ -31,6 +33,14 @@ app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.co
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 ceo = CEOAgent()
 runtime = AgentRuntime()
+@app.middleware("http")
+async def require_api_key(request: Request, call_next):
+    if request.url.path.startswith("/api/") and settings.api_access_key:
+        supplied = request.headers.get("X-API-Key", "")
+        if not hmac.compare_digest(supplied, settings.api_access_key):
+            return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
+    return await call_next(request)
+
 
 def serialize_task(task: Task) -> dict:
     return {"id": task.id, "title": task.title, "goal": task.goal, "status": task.status,
@@ -188,6 +198,11 @@ async def execute_task(task_id: int, payload: ExecuteTaskRequest, db: Session = 
     elif any(i.get("status") == "failed" for i in items): task.status = "blocked"
     elif any(i.get("status") == "blocked" for i in items): task.status = "blocked"
     else: task.status = "review"
+    if task.status == "review":
+        approval = Approval(task_id=task.id, action="qa_signoff", description="Review generated department deliverables and confirm acceptance before marking this mission complete.")
+        db.add(approval)
+        db.flush()
+        log_action(db, "system", "qa_signoff_requested", "approval", str(approval.id), {"task_id": task.id})
     log_action(db, "ceo", "mission_execution_finished", "task", str(task.id), {"total_cost_usd": round(total_cost, 8), "result_count": len(results)})
     db.commit(); db.refresh(task)
     await notify_founder(f"Mission execution finished: {task.title}", f"Status: {task.status}\nEstimated tracked cost: ${total_cost:.6f}\nOpen the Naveen Tech dashboard to review the generated work products.")
