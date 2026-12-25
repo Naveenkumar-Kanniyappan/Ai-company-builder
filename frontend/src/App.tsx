@@ -16,7 +16,7 @@ const meta: Record<string, { color: string; icon: string }> = {
   QA: { color: "green", icon: "✓" }, DevOps: { color: "orange", icon: "⌁" },
   Marketing: { color: "pink", icon: "✳" }, Operations: { color: "slate", icon: "◎" },
 };
-const pretty = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
+const pretty = (value: string) => value.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase());
 
 export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
