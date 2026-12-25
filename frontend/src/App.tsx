@@ -88,7 +88,7 @@ export default function App() {
   const nav = (value: Tab, label: string, icon: ReactNode) => <button className={`nav-item ${tab === value ? "active" : ""}`} onClick={() => setTab(value)}>{icon}{label}{tab === value && <span className="nav-dot"/>}</button>;
   return <main className="shell">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><Sparkles size={19}/></div><div><strong>company<span>.ai</span></strong><small>OPERATING SYSTEM</small></div></div>
+      <div className="brand"><div className="brand-mark"><Sparkles size={19}/></div><div><strong>Naveen<span>Tech</span></strong><small>OPERATING SYSTEM</small></div></div>
       <div className="workspace-label">WORKSPACE</div>
       {nav("overview", "Command center", <Layers3 size={17}/>)}{nav("missions", "All missions", <Workflow size={17}/>)}
       <div className="sidebar-divider"/><div className="workspace-label">YOUR COMPANY</div>
