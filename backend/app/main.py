@@ -259,6 +259,10 @@ def decide_approval(approval_id: int, payload: ApprovalDecision, db: Session = D
     approval.status = payload.status
     approval.decision_note = payload.decision_note
     approval.decided_at = datetime.now(timezone.utc)
+    if approval.action == "qa_signoff" and approval.task_id is not None:
+        task = db.get(Task, approval.task_id)
+        if task is not None:
+            task.status = "completed" if payload.status == "approved" else "blocked"
     log_action(db, "founder", f"approval_{payload.status}", "approval", str(approval.id), {"note": payload.decision_note})
     db.commit(); db.refresh(approval)
     return {"id": approval.id, "status": approval.status, "decided_at": approval.decided_at}
