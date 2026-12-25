@@ -37,6 +37,8 @@ jobs:
           LLM_PROVIDER: openai
           OPENAI_API_KEY: ""
           DATABASE_URL: sqlite:///./ci_test.db
+        env:
+          PYTHONPATH: .
         run: pytest -q
       - name: Compile Python modules
         run: python -m compileall -q app
