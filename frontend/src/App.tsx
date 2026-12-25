@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, Bot, CheckCircle2, CircleDot, Command, Cpu, GitBranch, Layers3, Plus, RefreshCw, Send, Sparkles, Users2, Workflow, Pause, Play, Trash2, Building2 } from "lucide-react";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
@@ -84,7 +84,7 @@ export default function App() {
     catch (err) { setError(err instanceof Error ? err.message : "Could not remove employee"); }
   }
 
-  const nav = (value: Tab, label: string, icon: React.ReactNode) => <button className={`nav-item ${tab === value ? "active" : ""}`} onClick={() => setTab(value)}>{icon}{label}{tab === value && <span className="nav-dot"/>}</button>;
+  const nav = (value: Tab, label: string, icon: ReactNode) => <button className={`nav-item ${tab === value ? "active" : ""}`} onClick={() => setTab(value)}>{icon}{label}{tab === value && <span className="nav-dot"/>}</button>;
   return <main className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><Command size={19}/></div><div><strong>company<span>.ai</span></strong><small>OPERATING SYSTEM</small></div></div>
