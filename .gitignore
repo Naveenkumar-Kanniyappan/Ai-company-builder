@@ -8,6 +8,7 @@ venv/
 backend/.env
 backend/*.db
 # Node
+mobile/.env
 node_modules/
 frontend/dist/
 frontend/.env
