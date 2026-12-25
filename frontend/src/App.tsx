@@ -1,7 +1,7 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, Bot, CheckCircle2, CircleDot, Command, Cpu, GitBranch, Layers3, Plus, RefreshCw, Send, Sparkles, Users2, Workflow, Pause, Play, Trash2, Building2 } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";\nconst API_KEY = import.meta.env.VITE_API_KEY ?? "";
 type WorkItem = { department: string; title: string; description: string; status: string; result?: string; error?: string; employee_id?: number; cost_usd?: number };
 type Task = { id: number; title: string; goal: string; status: string; plan: WorkItem[]; created_at: string };
 type Department = { name: string; manager: string; purpose: string; employee_count: number; active_count: number };
@@ -36,17 +36,17 @@ export default function App() {
   const [employeeForm, setEmployeeForm] = useState({ name: "", role: "", department: "Development", model: "gpt-4o-mini", monthly_budget_usd: "5", permissions: ["read", "plan"] });
 
   const request = async (path: string, init?: RequestInit) => {
-    const response = await fetch(`${API}${path}`, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
+    const response = await fetch(`${API}${path}`, { ...init, headers: { "Content-Type": "application/json", ...(API_KEY ? { "X-API-Key": API_KEY } : {}), ...(init?.headers ?? {}) } });
     if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.detail ?? `Request failed (${response.status})`); }
     return response.status === 204 ? null : response.json();
   };
   const refresh = useCallback(async () => {
     try {
       const [t, e, d, c] = await Promise.all([
-        fetch(`${API}/api/tasks`).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
-        fetch(`${API}/api/employees`).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
-        fetch(`${API}/api/departments`).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
-        fetch(`${API}/api/config`).then(r => r.ok ? r.json() : null),
+        fetch(`${API}/api/tasks`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
+        fetch(`${API}/api/employees`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
+        fetch(`${API}/api/departments`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
+        fetch(`${API}/api/config`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => r.ok ? r.json() : null),
       ]);
       setTasks(t); setEmployees(e); setTeams(d); setConfig(c); setError(""); setApiOnline(true);
     } catch { setApiOnline(false); setError("Backend connection failed. Check that the API is running at localhost:8000."); }
