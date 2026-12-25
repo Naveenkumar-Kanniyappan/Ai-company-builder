@@ -31,6 +31,8 @@ export default function App() {
   const [savingEmployee, setSavingEmployee] = useState(false);
   const [error, setError] = useState("");
   const [apiOnline, setApiOnline] = useState(false);
+  const [executingTask, setExecutingTask] = useState<number | null>(null);
+  const [executionMessage, setExecutionMessage] = useState("");
   const [employeeForm, setEmployeeForm] = useState({ name: "", role: "", department: "Development", model: "gpt-4o-mini", monthly_budget_usd: "5", permissions: ["read", "plan"] });
 
   const request = async (path: string, init?: RequestInit) => {
@@ -61,6 +63,14 @@ export default function App() {
     try { const data = await request("/api/tasks", { method: "POST", body: JSON.stringify({ goal: goal.trim() }) }); setGoal(""); setSelected(data.id); setTab("missions"); await refresh(); }
     catch (err) { setError(err instanceof Error ? err.message : "Mission creation failed"); }
     finally { setLoading(false); }
+  }
+  async function executeTask(taskId: number) {
+    if (executingTask !== null) return;
+    setExecutingTask(taskId); setError(""); setExecutionMessage("");
+    try { const result = await request(`/api/tasks/${taskId}/execute`, { method: "POST", body: JSON.stringify({}) });
+      await refresh(); if (result.message) setExecutionMessage(result.message);
+    } catch (err) { setError(err instanceof Error ? err.message : "Agent execution failed"); }
+    finally { setExecutingTask(null); }
   }
   async function updateWork(taskId: number, index: number, status: string) {
     try { await request(`/api/tasks/${taskId}/work-items/${index}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); await refresh(); }
@@ -113,11 +123,11 @@ export default function App() {
             <div className="stat-card"><div className="stat-icon orange"><Cpu size={17}/></div><span>AI PROVIDER</span><strong className="provider-value">{(config?.provider ?? "loading").toUpperCase()}</strong><small>{config?.configured ? config.model : "Provider key not configured"}</small></div>
           </div>
           <div className="section-heading"><div><h2>Mission control</h2><p>Your CEO's plans and department assignments.</p></div><button className="text-action" onClick={() => setTab("missions")}>View all missions <ArrowUpRight size={14}/></button></div>
-          <MissionPanel tasks={tasks.slice(0,3)} activeTask={activeTask} onSelect={id => {setSelected(id);setTab("missions");}} onUpdate={updateWork}/>
+          <MissionPanel tasks={tasks.slice(0,3)} activeTask={activeTask} onSelect={id => {setSelected(id);setTab("missions");}} onUpdate={updateWork} onExecute={executeTask} executingTask={executingTask}/>
           <div className="section-heading section-spaced"><div><h2>Company departments</h2><p>Managers and their current AI workforce.</p></div><button className="text-action" onClick={() => setTab("departments")}>Manage departments <ArrowUpRight size={14}/></button></div>
           <DepartmentGrid teams={teams}/>
         </>}
-        {tab === "missions" && <><PageHeading eyebrow="WORKSPACE / MISSIONS" title="Mission control" subtitle="Track every CEO plan and update the status of delegated work."/><MissionPanel tasks={tasks} activeTask={activeTask} onSelect={setSelected} onUpdate={updateWork}/></>}
+        {tab === "missions" && <><PageHeading eyebrow="WORKSPACE / MISSIONS" title="Mission control" subtitle="Track every CEO plan and update the status of delegated work."/><MissionPanel tasks={tasks} activeTask={activeTask} onSelect={setSelected} onUpdate={updateWork} onExecute={executeTask} executingTask={executingTask}/></>}
         {tab === "departments" && <><PageHeading eyebrow="YOUR COMPANY" title="Department managers" subtitle="Each department owns a specialist team. Add AI employees from the workforce page."/><DepartmentGrid teams={teams}/></>}
         {tab === "employees" && <><PageHeading eyebrow="YOUR COMPANY / WORKFORCE" title="AI employees" subtitle="Create specialist agents and control their model, budget and allowed tools."/>
           <div className="employee-layout"><form className="employee-form" onSubmit={createEmployee}><div className="form-title"><div className="ceo-icon"><Plus size={18}/></div><div><strong>Hire an AI employee</strong><small>Register a specialist profile with its model, budget and permissions.</small></div></div>
@@ -132,6 +142,7 @@ export default function App() {
           <div className="employee-list"><div className="section-heading"><div><h2>Current workforce</h2><p>{employees.length} registered AI employees</p></div><select className="filter-select" value={departmentFilter} onChange={e=>setDepartmentFilter(e.target.value)}><option>All</option>{departments.map(d=><option key={d}>{d}</option>)}</select></div>
             {filteredEmployees.length===0?<div className="empty-state"><div className="empty-icon"><Users2 size={22}/></div><strong>No employees yet</strong><p>Create your first AI employee using the form.</p></div>:filteredEmployees.map(emp=><div className="employee-card" key={emp.id}><div className={`work-icon ${meta[emp.department]?.color??"slate"}`}>{meta[emp.department]?.icon??"◎"}</div><div className="employee-info"><strong>{emp.name}</strong><small>{emp.role} · {emp.department}</small><p>{emp.model} · ${emp.monthly_budget_usd.toFixed(2)}/month</p><div className="permission-chips">{emp.permissions.map(p=><span key={p}>{p}</span>)}</div></div><div className="employee-actions"><span className={emp.active?"active-label":"paused-label"}>{emp.active?"ACTIVE":"PAUSED"}</span><button className="icon-button" title={emp.active?"Pause employee":"Activate employee"} onClick={()=>void toggleEmployee(emp)}>{emp.active?<Pause size={14}/>:<Play size={14}/>}</button><button className="icon-button danger-icon" title="Remove employee" onClick={()=>void removeEmployee(emp.id)}><Trash2 size={14}/></button></div></div>)}
           </div></div></>}
+        {executionMessage && <div className="success-banner">{executionMessage}<button onClick={() => setExecutionMessage("")}>Dismiss</button></div>}
         {error && <div className="error-banner">{error}</div>}
         <footer>AI COMPANY BUILDER <span>·</span> FOUNDATION V0.2.0 <span>·</span> FOUNDER CONTROLLED</footer>
       </div>
@@ -141,9 +152,9 @@ export default function App() {
 
 function PageHeading({eyebrow,title,subtitle}:{eyebrow:string;title:string;subtitle:string}) { return <div className="page-heading"><div className="eyebrow"><Sparkles size={13}/>{eyebrow}</div><h1>{title}</h1><p>{subtitle}</p></div>; }
 
-function MissionPanel({tasks,activeTask,onSelect,onUpdate}:{tasks:Task[];activeTask:Task|null;onSelect:(id:number)=>void;onUpdate:(taskId:number,index:number,status:string)=>void}) {
+function MissionPanel({tasks,activeTask,onSelect,onUpdate,onExecute,executingTask}:{tasks:Task[];activeTask:Task|null;onSelect:(id:number)=>void;onUpdate:(taskId:number,index:number,status:string)=>void;onExecute:(taskId:number)=>void;executingTask:number|null}) {
   return <div className="mission-layout"><div className="mission-list">{tasks.length===0?<div className="empty-state"><div className="empty-icon"><GitBranch size={22}/></div><strong>Your first mission starts here</strong><p>Submit a goal from Command Center. Your CEO will create a department plan.</p></div>:tasks.map(task=><button key={task.id} className={`mission-row ${activeTask?.id===task.id?"selected":""}`} onClick={()=>onSelect(task.id)}><div className="mission-row-icon"><Workflow size={17}/></div><div className="mission-row-copy"><strong>{task.title}</strong><small>{task.plan.length} work items · {new Date(task.created_at).toLocaleDateString()}</small></div><span className={`task-status status-${task.status}`}>{pretty(task.status)}</span></button>)}</div>
-  <div className="detail-panel">{activeTask?<><div className="detail-header"><div><span className="eyebrow">CEO EXECUTION PLAN</span><h3>{activeTask.title}</h3></div><span className="status-pill"><CircleDot size={12}/>{pretty(activeTask.status).toUpperCase()}</span></div><p className="goal-text">{activeTask.goal}</p><div className="timeline-label">DEPARTMENT DELEGATION <span>{activeTask.plan.length} ITEMS</span></div><div className="timeline">{activeTask.plan.map((item,index)=>{const m=meta[item.department]??meta.Operations;return <div className="work-item" key={index}><div className={`work-icon ${m.color}`}>{m.icon}</div><div className="work-copy"><strong>{item.title}</strong><small>{item.department} Manager</small><p>{item.description}</p><select className="work-status-select" value={item.status} onChange={e=>onUpdate(activeTask.id,index,e.target.value)}>{statusOptions.map(s=><option key={s} value={s}>{pretty(s)}</option>)}</select></div></div>})}</div></>:<div className="detail-empty"><Bot size={25}/><strong>Select a mission</strong><span>Execution plans will appear here.</span></div>}</div></div>;
+  <div className="detail-panel">{activeTask?<><div className="detail-header"><div><span className="eyebrow">CEO EXECUTION PLAN</span><h3>{activeTask.title}</h3></div><div className="detail-actions"><span className="status-pill"><CircleDot size={12}/>{pretty(activeTask.status).toUpperCase()}</span><button className="submit-button" disabled={executingTask!==null||activeTask.status==="in_progress"} onClick={()=>onExecute(activeTask.id)}>{executingTask===activeTask.id?"Executing...":"Run AI team"}<Send size={13}/></button></div></div><p className="goal-text">{activeTask.goal}</p><div className="timeline-label">DEPARTMENT DELEGATION <span>{activeTask.plan.length} ITEMS</span></div><div className="timeline">{activeTask.plan.map((item,index)=>{const m=meta[item.department]??meta.Operations;return <div className="work-item" key={index}><div className={`work-icon ${m.color}`}>{m.icon}</div><div className="work-copy"><strong>{item.title}</strong><small>{item.department} Manager</small><p>{item.description}</p>{item.result&&<div className="agent-result"><strong>Agent deliverable</strong><pre>{item.result}</pre></div>}{item.error&&<div className="error-banner">{item.error}</div>}<select className="work-status-select" value={item.status} onChange={e=>onUpdate(activeTask.id,index,e.target.value)}>{statusOptions.map(s=><option key={s} value={s}>{pretty(s)}</option>)}</select></div></div>})}</div></>:<div className="detail-empty"><Bot size={25}/><strong>Select a mission</strong><span>Execution plans will appear here.</span></div>}</div></div>;
 }
 
 function DepartmentGrid({teams}:{teams:Department[]}) {
