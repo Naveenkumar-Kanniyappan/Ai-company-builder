@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, ArrowUpRight, Bot, CheckCircle2, CircleDot, Command, Cpu, GitBranch, Layers3, Plus, RefreshCw, Send, Sparkles, Users2, Workflow, Pause, Play, Trash2, Building2 } from "lucide-react";
+import { Activity, ArrowUpRight, Bot, CheckCircle2, CircleDot, Command, Cpu, GitBranch, Layers3, Plus, RefreshCw, Send, Sparkles, Users2, Workflow, Pause, Play, Trash2, Building2, ShieldCheck } from "lucide-react";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 const API_KEY = import.meta.env.VITE_API_KEY ?? "";
@@ -8,7 +8,9 @@ type Task = { id: number; title: string; goal: string; status: string; plan: Wor
 type Department = { name: string; manager: string; purpose: string; employee_count: number; active_count: number };
 type Employee = { id: number; name: string; role: string; department: string; model: string; monthly_budget_usd: number; permissions: string[]; active: boolean };
 type Config = { provider: string; model: string; configured: boolean; execution_mode: string };
-type Tab = "overview" | "missions" | "departments" | "employees";
+type Approval = { id: number; task_id: number | null; action: string; description: string; status: string; created_at: string };
+type Budget = { spent_usd: number; task_budget_cap_usd: number };
+type Tab = "overview" | "missions" | "departments" | "employees" | "approvals";
 
 const departments = ["Research", "Development", "QA", "DevOps", "Marketing", "Operations"];
 const statusOptions = ["queued", "in_progress", "review", "completed", "blocked"];
@@ -23,6 +25,8 @@ export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [teams, setTeams] = useState<Department[]>([]);
+  const [approvals, setApprovals] = useState<Approval[]>([]);
+  const [budget, setBudget] = useState<Budget | null>(null);
   const [config, setConfig] = useState<Config | null>(null);
   const [goal, setGoal] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
@@ -43,13 +47,15 @@ export default function App() {
   };
   const refresh = useCallback(async () => {
     try {
-      const [t, e, d, c] = await Promise.all([
+      const [t, e, d, c, a, b] = await Promise.all([
         fetch(`${API}/api/tasks`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
         fetch(`${API}/api/employees`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
         fetch(`${API}/api/departments`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
         fetch(`${API}/api/config`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => r.ok ? r.json() : null),
+        fetch(`${API}/api/approvals?status=pending`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => r.ok ? r.json() : []),
+        fetch(`${API}/api/budget`, { headers: API_KEY ? { "X-API-Key": API_KEY } : {} }).then(r => r.ok ? r.json() : null),
       ]);
-      setTasks(t); setEmployees(e); setTeams(d); setConfig(c); setError(""); setApiOnline(true);
+      setTasks(t); setEmployees(e); setTeams(d); setConfig(c); setApprovals(a); setBudget(b); setError(""); setApiOnline(true);
     } catch { setApiOnline(false); setError("Backend connection failed. Check that the API is running at localhost:8000."); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
@@ -86,6 +92,10 @@ export default function App() {
     } catch (err) { setError(err instanceof Error ? err.message : "Could not hire employee"); }
     finally { setSavingEmployee(false); }
   }
+  async function decideApproval(id: number, status: "approved" | "rejected") {
+    try { await request(`/api/approvals/${id}`, { method: "PATCH", body: JSON.stringify({ status, decision_note: status === "approved" ? "Approved by founder in dashboard." : "Rejected by founder in dashboard." }) }); await refresh(); }
+    catch (err) { setError(err instanceof Error ? err.message : "Could not update approval"); }
+  }
   async function toggleEmployee(employee: Employee) {
     try { await request(`/api/employees/${employee.id}`, { method: "PATCH", body: JSON.stringify({ active: !employee.active }) }); await refresh(); }
     catch (err) { setError(err instanceof Error ? err.message : "Could not update employee"); }
@@ -104,7 +114,7 @@ export default function App() {
       {nav("overview", "Command center", <Layers3 size={17}/>)}{nav("missions", "All missions", <Workflow size={17}/>)}
       <div className="sidebar-divider"/><div className="workspace-label">YOUR COMPANY</div>
       <button className="nav-item" onClick={() => setTab("overview")}><Bot size={17}/> CEO Office</button>
-      {nav("departments", "Departments", <Building2 size={17}/>)}{nav("employees", "AI Employees", <Users2 size={17}/>)}
+      {nav("departments", "Departments", <Building2 size={17}/>)}{nav("employees", "AI Employees", <Users2 size={17}/>)}{nav("approvals", "Approvals", <ShieldCheck size={17}/>)}
       <div className="sidebar-bottom"><div className="user-avatar">N</div><div><strong>Founder workspace</strong><small>Local environment</small></div><span className="online-dot"/></div>
     </aside>
 
@@ -130,6 +140,7 @@ export default function App() {
         </>}
         {tab === "missions" && <><PageHeading eyebrow="WORKSPACE / MISSIONS" title="Mission control" subtitle="Track every CEO plan and update the status of delegated work."/><MissionPanel tasks={tasks} activeTask={activeTask} onSelect={setSelected} onUpdate={updateWork} onExecute={executeTask} executingTask={executingTask}/></>}
         {tab === "departments" && <><PageHeading eyebrow="YOUR COMPANY" title="Department managers" subtitle="Each department owns a specialist team. Add AI employees from the workforce page."/><DepartmentGrid teams={teams}/></>}
+        {tab === "approvals" && <><PageHeading eyebrow="FOUNDER CONTROL / APPROVALS" title="Approval center" subtitle="Review QA sign-offs and other requests before work is accepted or sensitive actions proceed."/><div className="approval-list">{approvals.length===0?<div className="empty-state"><div className="empty-icon"><ShieldCheck size={22}/></div><strong>No pending approvals</strong><p>New QA sign-offs and founder requests will appear here.</p></div>:approvals.map(item=><div className="approval-card" key={item.id}><div className="approval-card-top"><strong>{pretty(item.action)}</strong><span className="status-pill">PENDING</span></div><p>{item.description}</p><small>{item.task_id?`Mission #${item.task_id}`:"Company-level request"} · {new Date(item.created_at).toLocaleString()}</small><div className="approval-actions"><button className="approve-button" onClick={()=>void decideApproval(item.id,"approved")}>Approve</button><button className="reject-button" onClick={()=>void decideApproval(item.id,"rejected")}>Reject</button></div></div>)}</div></>}
         {tab === "employees" && <><PageHeading eyebrow="YOUR COMPANY / WORKFORCE" title="AI employees" subtitle="Create specialist agents and control their model, budget and allowed tools."/>
           <div className="employee-layout"><form className="employee-form" onSubmit={createEmployee}><div className="form-title"><div className="ceo-icon"><Plus size={18}/></div><div><strong>Hire an AI employee</strong><small>Register a specialist profile with its model, budget and permissions.</small></div></div>
             <label>Employee name<input required minLength={2} value={employeeForm.name} onChange={e=>setEmployeeForm({...employeeForm,name:e.target.value})} placeholder="e.g. API Integration Specialist"/></label>
@@ -145,7 +156,8 @@ export default function App() {
           </div></div></>}
         {executionMessage && <div className="success-banner">{executionMessage}<button onClick={() => setExecutionMessage("")}>Dismiss</button></div>}
         {error && <div className="error-banner">{error}</div>}
-        <footer>AI COMPANY BUILDER <span>·</span> FOUNDATION V0.2.0 <span>·</span> FOUNDER CONTROLLED</footer>
+        {tab === "overview" && budget && <div className="budget-strip"><div><strong>Monthly AI spend</strong><small>Estimated usage cost · current month</small></div><b>${budget.spent_usd.toFixed(4)} <small>/ ${budget.task_budget_cap_usd.toFixed(2)} per mission cap</small></b></div>}
+        <footer>NAVEEN TECH <span>·</span> SUPERVISED AI WORKSPACE <span>·</span> FOUNDER CONTROLLED</footer>
       </div>
     </section>
   </main>;
