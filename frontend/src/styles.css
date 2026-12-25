@@ -47,3 +47,5 @@ body{background:radial-gradient(ellipse at 78% -18%,rgba(72,94,160,.22),transpar
 footer{letter-spacing:1.3px;color:#64718a}
 @media(max-width:950px){.sidebar{width:218px}.content{padding:36px 25px 25px}}
 @media(max-width:680px){.sidebar{width:58px}.content{padding:27px 14px}.topbar{position:static}.system-status{padding:6px}.employee-form,.employee-list{padding:14px}}
+
+.detail-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.agent-result{margin:10px 0;padding:10px;border:1px solid #2c3b5e;background:#0c1423;border-radius:8px}.agent-result strong{font-size:10px;color:#aebfff}.agent-result pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:7px 0 0;color:#b9c5d9;font:10px/1.6 "DM Mono",monospace}.success-banner{margin-top:12px;padding:11px 13px;border:1px solid #28634c;background:#142b25;border-radius:8px;color:#9be5bf;font-size:11px;display:flex;justify-content:space-between;gap:12px}.success-banner button{border:0;background:transparent;color:#b5e8cd;cursor:pointer}@media(max-width:760px){.detail-actions{align-items:flex-start}.detail-header{gap:10px;flex-wrap:wrap}}
