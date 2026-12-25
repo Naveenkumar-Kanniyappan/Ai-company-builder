@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "AI Company Builder",
+    "slug": "ai-company-builder",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.naveentech.aicompanybuilder",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#090D18"
+      },
+      "permissions": ["INTERNET"]
+    },
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
