@@ -31,7 +31,7 @@ pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Edit `backend/.env` and set `OPENAI_API_KEY`. Optional Telegram/email settings are listed in `.env.example`. Keep real credentials only in the local ignored `.env`.
+Edit `backend/.env` and set `OPENAI_API_KEY`. For API-key protection, set a long random `API_ACCESS_KEY`; then create `frontend/.env.local` with the same value as `VITE_API_KEY`. Leave both blank only for local-only development. Optional Telegram/email settings are listed in `.env.example`. Keep real credentials only in local ignored `.env` files.
 
 Start:
 ```powershell
@@ -49,7 +49,7 @@ Open http://localhost:5173.
 
 ## Runtime settings
 
-- `MAX_TASK_BUDGET_USD`: hard cap per mission (default $1.00).
+- `API_ACCESS_KEY`: optional shared API key for `/api/*`; pair it with frontend `VITE_API_KEY` before exposing the API beyond localhost.\n- `MAX_TASK_BUDGET_USD`: hard cap per mission (default $1.00).
 - `DEFAULT_EMPLOYEE_MONTHLY_BUDGET_USD`: monthly budget for auto-created department workers (default $5.00).
 - `INPUT_COST_PER_MILLION_TOKENS` / `OUTPUT_COST_PER_MILLION_TOKENS`: configurable estimate rates; update them when provider pricing changes.
 - `MAX_AGENT_OUTPUT_TOKENS`: maximum response length for each employee.
