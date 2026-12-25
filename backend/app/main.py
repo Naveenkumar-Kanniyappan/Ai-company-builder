@@ -9,7 +9,7 @@ from app.database import Base, engine, get_db
 from app.models import Task, Employee, AgentRun, Approval, AuditLog
 from app.schemas import TaskCreate, TaskStatusUpdate, WorkItemStatusUpdate, EmployeeCreate, EmployeeUpdate, ExecuteTaskRequest, ApprovalCreate, ApprovalDecision
 from app.agents.ceo import CEOAgent
-from app.agents.runtime import AgentRuntime, DEPARTMENTS as AGENT_DEPARTMENTS
+from app.agents.runtime import AgentRuntime\nfrom app.notifications import notify_founder
 
 DEPARTMENTS = [
     {"name": "Research", "manager": "Research Manager", "purpose": "Research, requirements and analysis"},
@@ -189,6 +189,7 @@ async def execute_task(task_id: int, payload: ExecuteTaskRequest, db: Session = 
     else: task.status = "review"
     log_action(db, "ceo", "mission_execution_finished", "task", str(task.id), {"total_cost_usd": round(total_cost, 8), "result_count": len(results)})
     db.commit(); db.refresh(task)
+    await notify_founder(f"Mission execution finished: {task.title}", f"Status: {task.status}\\nEstimated tracked cost: ${total_cost:.6f}\\nOpen the Naveen Tech dashboard to review the generated work products.")
     return {"task": serialize_task(task), "total_cost_usd": round(total_cost, 8), "budget_usd": max_budget, "results": results,
             "message": "Agent work products generated. QA sign-off and any external code/deployment actions still require separate validation and approval."}
 
@@ -231,7 +232,7 @@ def create_approval(payload: ApprovalCreate, db: Session = Depends(get_db)):
     db.add(approval); db.flush()
     log_action(db, "system", "approval_requested", "approval", str(approval.id), {"action": payload.action})
     db.commit(); db.refresh(approval)
-    return {"id": approval.id, "status": approval.status, "action": approval.action, "description": approval.description}
+    import asyncio\n    asyncio.create_task(notify_founder(f"Founder approval required: {approval.action}", approval.description))\n    return {"id": approval.id, "status": approval.status, "action": approval.action, "description": approval.description}
 
 @app.patch("/api/approvals/{approval_id}")
 def decide_approval(approval_id: int, payload: ApprovalDecision, db: Session = Depends(get_db)):
