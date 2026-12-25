@@ -1,6 +1,6 @@
-# AI Company Builder
+# Naveen Tech — AI Company Builder
 
-A founder-controlled AI company workspace. The current release includes CEO mission planning, department delegation, persistent mission tracking, department views, and AI employee profile management.
+Naveen Tech is a founder-controlled AI company workspace. The current release includes CEO mission planning, department delegation, persistent mission tracking, department views, and AI employee profile management.
 
 ## Current release: v0.2
 
