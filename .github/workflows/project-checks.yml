@@ -53,6 +53,9 @@ jobs:
       - name: Install mobile dependencies
         working-directory: mobile
         run: npm install
+      - name: Apply non-breaking mobile dependency security fixes
+        working-directory: mobile
+        run: npm audit fix
       - name: Report mobile dependency advisories
         working-directory: mobile
         run: |
