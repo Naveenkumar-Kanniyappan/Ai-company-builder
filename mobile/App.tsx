@@ -38,17 +38,13 @@ export default function App() {
       const data: Mission[] = await response.json();
       setMissions(data);
       setError("");
-      if (selected) {
-        const updated = data.find(item => item.id === selected.id);
-        if (updated) setSelected(updated);
-      }
     } catch {
       setError("Cannot connect to the backend. Check that the API is running and the phone can reach its URL.");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [selected]);
+  }, []);
 
   useEffect(() => { void loadMissions(); }, []);
 
@@ -109,7 +105,7 @@ export default function App() {
           <Text style={[styles.department, { color: colors.fg }]}>{item.department} MANAGER</Text>
           <Text style={styles.workDescription}>{item.description}</Text>
         </View>
-        <View style={styles.queued}><Text style={styles.queuedText}>QUEUED</Text></View>
+        <View style={styles.queued}><Text style={styles.queuedText}>{item.status.replaceAll("_", " ").toUpperCase()}</Text></View>
       </View>
     );
   };
