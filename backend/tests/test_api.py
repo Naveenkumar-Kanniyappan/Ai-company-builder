@@ -82,11 +82,24 @@ def test_work_item_status_updates_task_status(client, monkeypatch):
     assert updated.json()["status"] == "completed"
 
 
-def test_work_item_status_rejects_invalid_status(client):
+def test_work_item_status_rejects_invalid_status(client, monkeypatch):
+    from app.main import ceo
+
+    async def fake_create_plan(_goal):
+        return {
+            "title": "Validation test",
+            "items": [
+                {"department": "QA", "title": "Validate", "description": "Check input"}
+            ],
+        }
+
+    monkeypatch.setattr(ceo, "create_plan", fake_create_plan)
+    task = client.post("/api/tasks", json={"goal": "Validate status input"}).json()
     response = client.patch(
-        "/api/tasks/1/work-items/0/status", json={"status": "running"}
+        f"/api/tasks/{task['id']}/work-items/0/status",
+        json={"status": "running"},
     )
-    assert response.status_code == 404
+    assert response.status_code == 422
 
 
 def test_employee_crud_and_budget_validation(client):
